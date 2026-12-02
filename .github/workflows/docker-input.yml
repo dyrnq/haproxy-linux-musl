@@ -59,7 +59,7 @@ jobs:
         run: |
           echo "steps.alignment.outputs.OPENSSL_VERSION=${{ steps.alignment.outputs.OPENSSL_VERSION }}"
           echo "steps.alignment.outputs.USE_QUIC=${{ steps.alignment.outputs.USE_QUIC }}"
-          echo "--HAPROXY_VERSION ${{ github.event.inputs.version }}"
+          echo "--HAPROXY_VERSION ${{ inputs.version }}"
 
       - name: Build dockerfile (without push)
         run: |
@@ -69,7 +69,7 @@ jobs:
             dynamic_args+=("--OPENSSL_VERSION" "${OPENSSL_VERSION}")
           fi
 
-          if [ "${{ github.event.inputs.USE_OPENSSL_AWSLC }}" = "1" ]; then
+          if [ "${{ inputs.USE_OPENSSL_AWSLC }}" = "1" ]; then
             dynamic_args+=("--USE_OPENSSL_AWSLC" "1")
             dynamic_args+=("--USE_QUIC" "1")
           else
@@ -80,7 +80,7 @@ jobs:
 
           fi
 
-          ./buildx.sh --push false --repo ${{ secrets.DOCKER_USERNAME }} --HAPROXY_VERSION ${{ github.event.inputs.version }} ${dynamic_args[*]}
+          ./buildx.sh --push false --repo ${{ secrets.DOCKER_USERNAME }} --HAPROXY_VERSION ${{ inputs.version }} ${dynamic_args[*]}
 
       -
         name: Login to DockerHub
@@ -97,7 +97,7 @@ jobs:
             dynamic_args+=("--OPENSSL_VERSION" "${OPENSSL_VERSION}")
           fi
 
-          if [ "${{ github.event.inputs.USE_OPENSSL_AWSLC }}" = "1" ]; then
+          if [ "${{ inputs.USE_OPENSSL_AWSLC }}" = "1" ]; then
             dynamic_args+=("--USE_OPENSSL_AWSLC" "1")
             dynamic_args+=("--USE_QUIC" "1")
           else
@@ -108,4 +108,4 @@ jobs:
 
           fi
 
-          ./buildx.sh --push true --repo ${{ secrets.DOCKER_USERNAME }} --HAPROXY_VERSION ${{ github.event.inputs.version }} ${dynamic_args[*]}
+          ./buildx.sh --push true --repo ${{ secrets.DOCKER_USERNAME }} --HAPROXY_VERSION ${{ inputs.version }} ${dynamic_args[*]}
