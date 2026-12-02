@@ -1,0 +1,8 @@
+# 构建产物（本地 docker cp 出来的静态二进制）
+/haproxy
+
+# 本地散件：CI 日志、临时脚本、镜像 tag 清单
+/cccc.txt
+/cp.sh
+/ver.md
+/xx

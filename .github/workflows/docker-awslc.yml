@@ -10,6 +10,7 @@ jobs:
         fail-fast: false
         matrix:
           vers:
+          - "v3.4.9"
           - "v3.2.9"
           - "v3.3.6"
           - "v3.2.15"

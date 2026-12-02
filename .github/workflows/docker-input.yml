@@ -6,7 +6,7 @@ on:
       version:
         description: 'version'
         required: true
-        default: 'v3.2.15'
+        default: 'v3.4.9'
       USE_OPENSSL_AWSLC:
         description: 'USE_OPENSSL_AWSLC'
         required: true

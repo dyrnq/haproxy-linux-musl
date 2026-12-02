@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeo pipefail
-HAPROXY_VERSION="v3.2.0"
+HAPROXY_VERSION="v3.4.9"
 PCRE2_VERSION="10.47"
 OPENSSL_VERSION="3.5.6"
 ZLIB_VERSION="v1.3.2"
@@ -236,6 +236,9 @@ ADDLIB="${ssl_libs} ${lua_libs} ${INSTALL_DIR}/lib/libpcre2-8.a ${INSTALL_DIR}/l
 CC="gcc -static"
 #CFLAGS="-fvect-cost-model=very-cheap"
 
+
+echo "Strip:"
+strip ./haproxy || echo "strip failed, keep symbols"
 
 echo "Verification:"
 file ./haproxy

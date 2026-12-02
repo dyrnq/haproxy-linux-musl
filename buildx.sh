@@ -11,7 +11,7 @@ curl_opts="${curl_opts:-}"
 docker_file=${docker_file:-./Dockerfile}
 
 
-HAPROXY_VERSION="v3.2.0"
+HAPROXY_VERSION="v3.4.9"
 PCRE2_VERSION="10.47"
 OPENSSL_VERSION="3.5.6"
 ZLIB_VERSION="v1.3.2"

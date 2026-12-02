@@ -11,6 +11,7 @@
 | haproxy-3.1 | <https://git.haproxy.org/?p=haproxy-3.1.git;a=summary> | [3.1/alpine/Dockerfile](https://github.com/docker-library/haproxy/blob/master/3.1/alpine/Dockerfile) |
 | haproxy-3.2 | <https://git.haproxy.org/?p=haproxy-3.2.git;a=summary> | [3.2/alpine/Dockerfile](https://github.com/docker-library/haproxy/blob/master/3.2/alpine/Dockerfile) |
 | haproxy-3.3 | <https://git.haproxy.org/?p=haproxy-3.3.git;a=summary> | [3.3/alpine/Dockerfile](https://github.com/docker-library/haproxy/blob/master/3.3/alpine/Dockerfile) |
+| haproxy-3.4 | <https://git.haproxy.org/?p=haproxy-3.4.git;a=summary> | [3.4/alpine/Dockerfile](https://github.com/docker-library/haproxy/blob/master/3.4/alpine/Dockerfile) |
 
 compared with debian `apt install haproxy -y`
 
