@@ -56,22 +56,57 @@ WORK_DIR="/tmp/haproxy-build"
 INSTALL_DIR="/opt/haproxy-static"
 mkdir -p $WORK_DIR $INSTALL_DIR
 
+# git clone 重试：网络抖动可恢复，但 tag/URL 写错这类永久错误要快速失败，
+# 否则 while true 会一直重试到 CI 超时。
+MAX_RETRY=5
+retry_git() {
+    local args=("$@")
+    local last="${args[${#args[@]}-1]}"
+    local target=""
+    local attempt=1
+
+    case "${last}" in
+        http://*|https://*|git@*|ssh://*) ;;
+        *) target="${last}" ;;
+    esac
+    if [ -z "${target}" ]; then
+        # git 用 URL 末段去掉 .git 作为默认目录名
+        local base="${last##*/}"
+        target="${base%.git}"
+    fi
+
+    while [ "${attempt}" -le "${MAX_RETRY}" ]; do
+        # 上次失败可能留下半成品目录，git clone 会因此报 "already exists"
+        if [ -e "${target}" ]; then
+            rm -rf "${target}"
+        fi
+        if git clone "$@"; then
+            return 0
+        fi
+        echo "git clone failed (${attempt}/${MAX_RETRY}), retry: $*" >&2
+        attempt=$((attempt + 1))
+        sleep 5
+    done
+    echo "git clone failed after ${MAX_RETRY} attempts: $*" >&2
+    return 1
+}
+
 apk add --no-cache build-base libtool automake autoconf linux-headers git perl cmake readline-dev coreutils musl-dev linux-headers go
 
 rm -rf ${WORK_DIR:?}/*
 pushd $WORK_DIR >/dev/null 2>&1 || exit 1
-while true; do git clone --recursive --depth 1 -b $ZLIB_VERSION            https://github.com/madler/zlib.git           && break; done
-while true; do git clone --recursive --depth 1 -b pcre2-$PCRE2_VERSION     https://github.com/PCRE2Project/pcre2.git    && break; done
-while true; do git clone --recursive --depth 1 -b openssl-$OPENSSL_VERSION https://github.com/openssl/openssl.git       && break; done
+retry_git --recursive --depth 1 -b $ZLIB_VERSION            https://github.com/madler/zlib.git
+retry_git --recursive --depth 1 -b pcre2-$PCRE2_VERSION     https://github.com/PCRE2Project/pcre2.git
+retry_git --recursive --depth 1 -b openssl-$OPENSSL_VERSION https://github.com/openssl/openssl.git
 
-while true; do git clone --recursive --depth 1 -b $OPENSSL_AWSLC_VERSION   https://github.com/aws/aws-lc.git            && break; done
+retry_git --recursive --depth 1 -b $OPENSSL_AWSLC_VERSION   https://github.com/aws/aws-lc.git
 
 BASE_VER=${HAPROXY_VERSION#v}
 MAJOR_VER=$(echo "$BASE_VER" | cut -d. -f1-2)
 HAPROXY_GIT_URL="https://git.haproxy.org/git/haproxy-${MAJOR_VER}.git/"
 echo "Targeting haproxy ${HAPROXY_VERSION} Repo: $HAPROXY_GIT_URL"
 
-while true; do git clone --recursive --depth 1 --branch "v$BASE_VER" "$HAPROXY_GIT_URL" "haproxy-$BASE_VER"             && break; done
+retry_git --recursive --depth 1 --branch "v$BASE_VER" "$HAPROXY_GIT_URL" "haproxy-$BASE_VER"
 
 
 arch="$(uname -m)"
@@ -182,7 +217,7 @@ if [[ "${LUA_VERSION}" == *-dev* ]]; then
     lua_libs="${lua_lib_path}/liblua.a"
 
 else
-    while true; do git clone --recursive --depth 1 -b $LUA_VERSION             https://github.com/lua/lua.git               && break; done
+    retry_git --recursive --depth 1 -b $LUA_VERSION             https://github.com/lua/lua.git
 
     echo "Building ${arch} lua"
     pushd lua >/dev/null 2>&1 || exit 1
